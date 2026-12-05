@@ -11,7 +11,7 @@
 - Lightweight deterministic color/spatial descriptor backend for a quick offline demo (`MODEL_BACKEND=histogram`). **This is a demo baseline, not a substitute for semantic ViT embeddings.**
 - SQLite online feature store with model version, source version, timestamps, vector dimension, and freshness calculation (`src/store.py`).
 - Feast repository skeleton (`feature_repo/`) for studying shared feature definitions and materialization.
-- CNN transfer-learning baseline (`src/train_cnn_transfer.py`, ResNet50).
+- Completed ResNet50 transfer-learning experiment (`scripts/run_cnn_transfer_experiment.py`), including classifier validation, 2048-D embeddings and CNN retrieval evaluation.
 - Recall@K / p50-p95 lookup latency / freshness evaluation (`src/evaluate.py`), tests, architecture report and viva questions.
 - Generated 12-item demo catalog so the UI works without downloading the full dataset.
 
@@ -159,7 +159,7 @@ src/embedding.py                 ViT and demo embedding backends
 src/pipeline.py                  Offline feature computation
 src/store.py                     SQLite online feature store + freshness
 src/evaluate.py                  Retrieval and latency evaluation
-src/train_cnn_transfer.py         ResNet50 transfer-learning baseline
+scripts/run_cnn_transfer_experiment.py  Completed ResNet50 training and retrieval experiment
 feature_repo/                    Feast architecture skeleton
 scripts/                          Demo catalog and indexing
 reports/                          Integrated report and viva prep
@@ -173,4 +173,19 @@ reports/                          Integrated report and viva prep
 - Integrated project report: `reports/Integrated_Project_Report.docx` and `reports/integrated_report.md`.
 - Evaluation results and caveats: `reports/benchmark_results.txt`.
 
-The runnable online feature store is SQLite. The Feast folder is an architecture skeleton, not a production Feast deployment. The ResNet50 transfer-learning script is included, but no completed CNN training/validation result is claimed. The main measured experiment is ViT retrieval on the 500-product subset.
+The runnable online feature store is SQLite. The Feast folder is an architecture and configuration study, not a production deployment. The primary interactive application uses ViT embeddings and data/feature_store_vit.db. A separate completed ResNet50 experiment is available through scripts/run_cnn_transfer_experiment.py. Its checkpoint is models/resnet50-fashion-classifier.pt and its 2048-dimensional embeddings are stored in data/feature_store_cnn.db. Results are in reports/cnn_transfer_experiment.md and reports/cnn_transfer_experiment.json. The CNN classifier achieved 90% validation accuracy and 0.8870 macro F1 on a 100-image validation split. These are classification metrics, not visual-search accuracy. CNN and ViT retrieval were compared using the same 30 query product IDs, with each model using its own embeddings. Category matching is a weak proxy for visual similarity. Lookup latency measures SQLite search only, not end-to-end request time. The CNN experiment is separate from the interactive ViT API/UI.
+
+## CNN transfer-learning experiment
+
+Reproduce the ResNet50 experiment using the included 500-product dataset:
+
+Run: `python3 scripts/run_cnn_transfer_experiment.py`
+
+The experiment trains a six-category classifier using a frozen ImageNet-pretrained ResNet50 backbone and a new classification head. It extracts normalized 2048-dimensional embeddings for all 500 products and creates a separate CNN SQLite feature database.
+
+- Classifier checkpoint: `models/resnet50-fashion-classifier.pt`
+- CNN feature database: `data/feature_store_cnn.db`
+- Metrics: `reports/cnn_transfer_experiment.json`
+- Experiment report: `reports/cnn_transfer_experiment.md`
+
+The first run may download pretrained ResNet50 weights and requires internet access. The CNN experiment is separate from the interactive ViT API/UI.

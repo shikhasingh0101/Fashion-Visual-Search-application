@@ -21,3 +21,6 @@ data/feature_store.db
 models/
 *.bak
 *.before_*
+
+# Keep large trained checkpoint out of Git; include it in the submission ZIP.
+models/

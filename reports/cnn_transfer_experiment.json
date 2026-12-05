@@ -1,0 +1,208 @@
+{
+  "experiment": "ResNet50 transfer learning and visual retrieval",
+  "timestamp_utc": "2026-12-05T09:11:18.051965+00:00",
+  "seed": 42,
+  "device": "mps",
+  "architecture": "ResNet50",
+  "pretrained_weights": "ImageNet ResNet50 V2",
+  "backbone_training": "Frozen",
+  "classifier_training": "New fully connected head",
+  "epochs": 3,
+  "batch_size": 8,
+  "dataset": {
+    "total_products": 500,
+    "classification_products": 499,
+    "training_images": 399,
+    "validation_images": 100,
+    "embedding_products": 500,
+    "classes": [
+      "Accessories",
+      "Apparel",
+      "Footwear",
+      "Free Items",
+      "Personal Care",
+      "Sporting Goods"
+    ],
+    "category_counts": {
+      "Apparel": 128,
+      "Accessories": 103,
+      "Footwear": 98,
+      "Personal Care": 74,
+      "Free Items": 71,
+      "Sporting Goods": 25,
+      "Home": 1
+    },
+    "excluded_singleton_categories": [
+      "Home"
+    ]
+  },
+  "classification": {
+    "epoch_history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.170782,
+        "train_accuracy": 0.684211,
+        "validation_loss": 0.749674,
+        "validation_accuracy": 0.84,
+        "validation_macro_f1": 0.810492,
+        "duration_seconds": 8.29
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.607025,
+        "train_accuracy": 0.85213,
+        "validation_loss": 0.532992,
+        "validation_accuracy": 0.88,
+        "validation_macro_f1": 0.849655,
+        "duration_seconds": 7.22
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.432715,
+        "train_accuracy": 0.899749,
+        "validation_loss": 0.475266,
+        "validation_accuracy": 0.9,
+        "validation_macro_f1": 0.886968,
+        "duration_seconds": 5.91
+      }
+    ],
+    "validation_accuracy": 0.9,
+    "validation_macro_f1": 0.886968,
+    "per_class_report": {
+      "Accessories": {
+        "precision": 0.8421052631578947,
+        "recall": 0.7619047619047619,
+        "f1-score": 0.8,
+        "support": 21.0
+      },
+      "Apparel": {
+        "precision": 0.9629629629629629,
+        "recall": 1.0,
+        "f1-score": 0.9811320754716981,
+        "support": 26.0
+      },
+      "Footwear": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 19.0
+      },
+      "Free Items": {
+        "precision": 0.7142857142857143,
+        "recall": 0.7142857142857143,
+        "f1-score": 0.7142857142857143,
+        "support": 14.0
+      },
+      "Personal Care": {
+        "precision": 0.8823529411764706,
+        "recall": 1.0,
+        "f1-score": 0.9375,
+        "support": 15.0
+      },
+      "Sporting Goods": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1-score": 0.8888888888888888,
+        "support": 5.0
+      },
+      "accuracy": 0.9,
+      "macro avg": {
+        "precision": 0.9002844802638403,
+        "recall": 0.8793650793650793,
+        "f1-score": 0.8869677797743837,
+        "support": 100.0
+      },
+      "weighted avg": {
+        "precision": 0.8995654168099988,
+        "recall": 0.9,
+        "f1-score": 0.898163784067086,
+        "support": 100.0
+      }
+    }
+  },
+  "embeddings": {
+    "dimension": 2048,
+    "count": 500,
+    "extraction_seconds": 6.501,
+    "average_batch_forward_ms": 79.343,
+    "average_image_extraction_ms": 13.002
+  },
+  "retrieval_evaluation": {
+    "query_count": 30,
+    "seed": 42,
+    "query_ids": [
+      "36377",
+      "11397",
+      "32517",
+      "43294",
+      "55960",
+      "8427",
+      "17103",
+      "50343",
+      "44824",
+      "15349",
+      "28225",
+      "2354",
+      "8260",
+      "13729",
+      "15315",
+      "29985",
+      "23609",
+      "8934",
+      "51707",
+      "11389",
+      "57945",
+      "47341",
+      "26004",
+      "13670",
+      "52834",
+      "42585",
+      "42136",
+      "51135",
+      "56395",
+      "4009"
+    ],
+    "relevance": "Same masterCategory, excluding query product",
+    "metrics": {
+      "ViT": {
+        "recall": {
+          "Recall@1": 0.013435,
+          "Recall@5": 0.066303,
+          "Recall@10": 0.128193
+        },
+        "precision": {
+          "Precision@1": 0.8,
+          "Precision@5": 0.8,
+          "Precision@10": 0.786667
+        },
+        "lookup_latency_ms": {
+          "p50": 3.836,
+          "p95": 16.751,
+          "mean": 6.467
+        }
+      },
+      "ResNet50_CNN": {
+        "recall": {
+          "Recall@1": 0.013455,
+          "Recall@5": 0.065891,
+          "Recall@10": 0.12626
+        },
+        "precision": {
+          "Precision@1": 0.8,
+          "Precision@5": 0.8,
+          "Precision@10": 0.773333
+        },
+        "lookup_latency_ms": {
+          "p50": 3.498,
+          "p95": 5.311,
+          "mean": 3.774
+        }
+      }
+    },
+    "latency_note": "SQLite feature-store lookup only; excludes image inference."
+  },
+  "artifacts": {
+    "cnn_database": "data/feature_store_cnn.db",
+    "classifier_checkpoint": "models/resnet50-fashion-classifier.pt"
+  }
+}

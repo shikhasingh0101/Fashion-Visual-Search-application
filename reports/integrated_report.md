@@ -88,14 +88,82 @@ A live image-search test separately recorded 1,755.14 ms for image embedding and
 
 The retrieval metrics use same-category products as weak relevance labels. Precision@5 of 0.8000 indicates that, on average, four of the five retrieved positions matched the query's master category. It does not establish 80% human-judged visual accuracy. Recall is lower because the relevance set includes all other products in the query's category, many of which may not be visually similar.
 
-The two experiments use different catalogues and query samples, so their retrieval metrics should not be interpreted as a direct comparison of model quality. The ViT experiment is based on a 500-product subset rather than the complete source dataset.
+The standalone ViT benchmark above and the shared-query model comparison use different measurement runs. The shared-query comparison is described in Experiment 3 below. Both models use the same 30 query product IDs and category relevance definition, but each model uses its own correctly dimensioned query embeddings. The experiments use a 500-product subset rather than the complete source dataset.
 
 Lookup latency measures database search only and excludes image upload, preprocessing and model inference. A larger-scale evaluation should include repeated end-to-end measurements, held-out query images and human-judged visual relevance.
 
 The detailed measurements and evaluation methodology are preserved in `reports/benchmark_results.txt`.
 
+### Experiment 3: ResNet50 transfer learning and shared-query comparison
+
+A pretrained ResNet50 model with ImageNet V2 weights was used for a
+transfer-learning classification experiment. The convolutional backbone
+was frozen, and a new fully connected classification head was trained
+using the fashion product categories. The dataset contained 500 products;
+the singleton Home category was excluded from classification, leaving
+499 samples across six classes. A deterministic split produced 399
+training images and 100 validation images. Training ran for three epochs
+on the Apple MPS device with a batch size of eight.
+
+**Classification results:**
+
+| Epoch | Training accuracy | Validation accuracy | Validation macro F1 |
+|---:|---:|---:|---:|
+| 1 | 0.6842 | 0.8400 | 0.8105 |
+| 2 | 0.8521 | 0.8800 | 0.8497 |
+| 3 | 0.8997 | 0.9000 | 0.8870 |
+
+The final validation accuracy was 90.00%, with a macro F1 score of
+0.8870. The model's frozen ResNet50 backbone was also used to extract
+2048-dimensional global-average-pooling embeddings for all 500 products.
+Embedding extraction took 6.501 seconds in this run, averaging 13.002 ms
+per image. These embeddings were stored separately in
+`data/feature_store_cnn.db`.
+
+**Shared-query retrieval comparison:**
+
+ViT and ResNet50 were evaluated on the same 30 deterministically selected
+query product IDs (seed 42). Each model used its own query embeddings:
+768 dimensions for ViT and 2048 dimensions for ResNet50. Relevance was
+defined as matching the query product's master category, excluding the
+query product itself.
+
+| Metric | ViT (768-D) | ResNet50 (2048-D) |
+|---|---:|---:|
+| Recall@1 | 0.0134 | 0.0135 |
+| Recall@5 | 0.0663 | 0.0659 |
+| Recall@10 | 0.1282 | 0.1263 |
+| Precision@1 | 0.8000 | 0.8000 |
+| Precision@5 | 0.8000 | 0.8000 |
+| Precision@10 | 0.7867 | 0.7733 |
+| Lookup p50 | 3.836 ms | 3.498 ms |
+| Lookup p95 | 16.751 ms | 5.311 ms |
+| Lookup mean | 6.467 ms | 3.774 ms |
+
+The retrieval results are close. ViT is marginally higher on Recall@5,
+Recall@10 and Precision@10, while ResNet50 had lower measured SQLite
+lookup latency in this run. These latency measurements cover feature-store
+lookup only; they exclude image preprocessing and embedding inference.
+Latency can vary between runs and should not be interpreted as a
+guaranteed performance advantage.
+
+The classification results and retrieval results measure different
+tasks. The 90% classification accuracy measures category prediction on
+the held-out validation split; it does not mean 90% visual-search
+accuracy. Category-based retrieval relevance is a weak proxy and does
+not replace human-judged visual similarity.
+
+**Limitations:** the dataset is small; the ResNet50 backbone remained
+frozen; training lasted only three epochs; the evaluation uses only
+30 shared queries; and no human-judged relevance study or repeated
+end-to-end latency benchmark was performed.
+
+Detailed CNN measurements are available in
+`reports/cnn_transfer_experiment.md` and
+`reports/cnn_transfer_experiment.json`.
+
 ## Official course-outcome mapping
 
 The official Semester VII CO1–CO5 descriptions for both Applied Data Science & Emerging Technologies and Feature Engineering & MLOps are mapped in `reports/course_outcome_mapping.md`. The mapping identifies demonstrated, partially demonstrated and currently unsupported outcomes based on the actual files and measurements in this submission. It does not claim that every syllabus outcome has been fully attained.
 
-The main measured solution is ViT-based retrieval over 500 fashion products, supported by a SQLite online feature store, FastAPI and Streamlit. The Feast repository is an architecture skeleton. A ResNet50 transfer-learning script is included, but no completed CNN training/validation results are claimed. Category-based relevance is a weak proxy for visual similarity.
+The main working solution is ViT-based retrieval over 500 fashion products, supported by a SQLite feature store, FastAPI and Streamlit. A separate ResNet50 transfer-learning experiment is also completed: its classifier achieved 90.00% validation accuracy and 0.8870 macro F1, and its 2048-dimensional embeddings were evaluated against ViT using the same 30 query product IDs. The Feast repository remains an architecture skeleton rather than a production Feast deployment. Category-based relevance is a weak proxy for visual similarity.
