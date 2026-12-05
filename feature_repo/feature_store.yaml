@@ -1,0 +1,9 @@
+project: fashion_visual_search
+provider: local
+registry: data/feast_registry.db
+online_store:
+  type: sqlite
+  path: data/feast_online.db
+offline_store:
+  type: file
+entity_key_serialization_version: 2

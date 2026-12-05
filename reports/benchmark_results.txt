@@ -1,0 +1,101 @@
+FASHION VISUAL SEARCH FEATURE STORE
+BENCHMARK RESULTS
+Date: 2026-12-04
+
+==================================================
+EXPERIMENT 1: HISTOGRAM DEMO BASELINE
+==================================================
+Catalogue: 12 generated demo images
+Backend: Histogram descriptor
+Embedding dimension: 144
+Relevance definition: Same category, excluding query item
+
+Recall@1: 0.2500
+Recall@5: 0.5167
+Recall@10: 0.8229
+
+Lookup latency p50: 0.231 ms
+Lookup latency p95: 0.419 ms
+
+Freshness SLA: 24 hours
+Stale features: 0 / 12
+
+Note: This is a small demonstration baseline, not a
+semantic ViT retrieval benchmark.
+
+==================================================
+EXPERIMENT 2: FASHION DATASET WITH VIT
+==================================================
+Dataset: Fashion Product Images Small (Kaggle)
+Indexed subset: 500 products
+Backend: Vision Transformer (ViT)
+Model: google/vit-base-patch16-224-in21k
+Model version: google/vit-base-patch16-224-in21k:cls-v1
+Embedding dimension: 768
+Device: Apple MPS
+Query selection: Category-stratified, deterministic
+Random seed: 42
+Evaluation queries: 30
+
+Query distribution:
+Accessories: 5
+Apparel: 5
+Footwear: 5
+Free Items: 5
+Personal Care: 5
+Sporting Goods: 5
+
+Excluded category:
+Home (only 1 product)
+
+Recall@1: 0.0134
+Recall@5: 0.0663
+Recall@10: 0.1282
+
+Precision@1: 0.8000
+Precision@5: 0.8000
+Precision@10: 0.7867
+
+Online lookup latency p50: 2.544 ms
+Online lookup latency p95: 3.604 ms
+Online lookup latency mean: 2.712 ms
+
+Freshness SLA: 24 hours
+Stale features: 0 / 500
+
+One observed live-search image embedding time: 1755.14 ms
+One observed live-search online lookup time: 6.55 ms
+
+==================================================
+EVALUATION METHODOLOGY AND NOTES
+==================================================
+Relevance definition:
+Products belonging to the same master category as the query,
+excluding the query product itself.
+
+Recall@K:
+Relevant products retrieved in top K / all relevant products.
+
+Precision@K:
+Relevant products retrieved in top K / retrieved positions.
+
+The ViT evaluation uses deterministic category-stratified
+sampling with random seed 42.
+
+The relevance labels are category-based proxies, not
+human-judged visual similarity labels.
+
+Lookup latency measures database search only and excludes
+image upload, preprocessing and ViT inference.
+
+The 1755.14 ms embedding time is a single observed live-search
+measurement, not a repeated latency benchmark.
+
+The histogram and ViT experiments use different catalogues
+and evaluation samples. Their retrieval metrics are not
+directly comparable.
+
+The ViT experiment uses a 500-product subset, not the
+complete 44,424-row source catalogue.
+
+==================================================

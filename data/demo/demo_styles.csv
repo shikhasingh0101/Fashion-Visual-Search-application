@@ -1,0 +1,13 @@
+id,productDisplayName,masterCategory,image_path
+demo-001,Rust linen shirt,Apparel,data/demo/demo-001.jpg
+demo-002,Ivory relaxed blouse,Apparel,data/demo/demo-002.jpg
+demo-003,Midnight tailored jacket,Apparel,data/demo/demo-003.jpg
+demo-004,Olive utility jacket,Apparel,data/demo/demo-004.jpg
+demo-005,Rose pleated skirt,Apparel,data/demo/demo-005.jpg
+demo-006,Cream knit sweater,Apparel,data/demo/demo-006.jpg
+demo-007,Cognac crossbody bag,Accessories,data/demo/demo-007.jpg
+demo-008,Black minimal tote,Accessories,data/demo/demo-008.jpg
+demo-009,White low-top sneakers,Footwear,data/demo/demo-009.jpg
+demo-010,Terracotta wide-leg pants,Apparel,data/demo/demo-010.jpg
+demo-011,Sage summer dress,Apparel,data/demo/demo-011.jpg
+demo-012,Blue denim shirt,Apparel,data/demo/demo-012.jpg

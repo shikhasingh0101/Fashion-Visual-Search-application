@@ -1,0 +1,4 @@
+# Required for pretrained ViT embeddings and CNN transfer learning
+transformers>=4.39
+torch>=2.2
+torchvision>=0.17

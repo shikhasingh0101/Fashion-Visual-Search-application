@@ -1,0 +1,2 @@
+# Optional: architecture study / local Feast repository
+feast>=0.40

@@ -1,0 +1,23 @@
+
+# Python environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Secrets and local configuration
+.env
+
+# Large source datasets and generated data
+data/raw/
+data/processed/
+
+# Keep the ViT feature store for the submitted demo.
+# Ignore the separate histogram demo database.
+data/feature_store.db
+
+# Model files and temporary backups
+models/
+*.bak
+*.before_*
